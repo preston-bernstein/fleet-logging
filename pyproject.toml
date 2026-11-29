@@ -11,7 +11,7 @@ test = ["pytest>=8"]
 dev = ["ruff==0.16.1"]
 
 [dependency-groups]
-dev = ["mypy==2.4.1", "pytest==9.2.0", "ruff==0.16.1", "types-PyYAML"]
+dev = ["mypy==2.4.1", "pytest==9.2.0", "ruff==0.16.1", "types-PyYAML", "vulture>=2.16"]
 
 [build-system]
 requires = ["hatchling"]
@@ -52,3 +52,10 @@ ignore = []
 [tool.mypy]
 strict = true
 files = ["src"]
+
+[tool.vulture]
+# Dead code (python-uv pack).
+# ignore_names: logging.Handler calls Formatter.format.
+paths = ["src"]
+min_confidence = 60
+ignore_names = ["format"]
