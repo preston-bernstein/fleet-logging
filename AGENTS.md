@@ -7,7 +7,7 @@ fleet-logging is a Python library: one JSON log format and one config loader. It
 - The one gate: `bash scripts/core-validate.sh` (file size, names, complexity, function length, parameters, nesting, duplication). Run it before you say a task is done.
 - Install the pinned gate tools once: `bash scripts/install-gate-tools.sh`, then run the `export PATH=...` line it prints.
 - Install the project: `uv sync` (dev group included). Run anything with `uv run <command>`. Never `pip install` into the environment.
-- Python gate: `bash scripts/py-validate.sh` (`uv run --locked` ruff check, ruff format --check, mypy, pytest).
+- Python gate: `bash scripts/py-validate.sh` (`uv run --locked` ruff check, ruff format --check, vulture, mypy, pytest).
 - Workflow gate: `bash scripts/gha-validate.sh` (workflow-check.py, actionlint, zizmor).
 - Writing gate: `bash scripts/writing-validate.sh` (Vale on changed files).
 - Add a dependency: `uv add <pkg>` or `uv add --dev <pkg>`. Ask before you add a production dependency.
