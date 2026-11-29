@@ -35,7 +35,7 @@ import sys
 import time
 import uuid
 from collections.abc import Callable
-from typing import Any, TextIO
+from typing import Any, TextIO, cast
 
 from fleet_logging.redact import redact_fields
 
@@ -165,15 +165,7 @@ def new_run_id(prefix: str = "run") -> str:
     )
 
 
-def log_event(
-    level: str,
-    event: str,
-    msg: str | None = None,
-    *,
-    service: str,
-    stream: TextIO | None = None,
-    **fields: object,
-) -> None:
+def log_event(level: str, event: str, msg: str | None = None, **fields: object) -> None:
     """Emit one canonical JSON log line directly, with no `logging` module
     configuration required — for a package with no long-lived process to
     configure.
@@ -185,11 +177,16 @@ def log_event(
     `run.failed`) — the thing a dashboard panel or an `absent()`-style alert
     actually filters on; `msg` is prose for a human reading the log and
     must never be what anything alerts on.
-    `stream` defaults to `sys.stdout` per the canonical line; pass
-    `sys.stderr` for a deliberate stdout/stderr split.
+    `service` — required keyword argument: the name of the emitting service.
+    `stream` — optional keyword argument. It defaults to `sys.stdout` per the
+    canonical line; pass `sys.stderr` for a deliberate stdout/stderr split.
     `fields` — everything else (`run_id`, `outcome`, work-quantity,
     `err_type`/`err_msg`, `duration_ms`, ...) per the canonical shape.
     """
+    if "service" not in fields:
+        raise TypeError("log_event() missing 1 required keyword-only argument: 'service'")
+    service = fields.pop("service")
+    stream = cast("TextIO | None", fields.pop("stream", None))
     target = stream if stream is not None else sys.stdout
     line = {
         "schema_version": SCHEMA_VERSION,

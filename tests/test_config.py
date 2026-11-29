@@ -199,3 +199,21 @@ class TestFieldResolutionCharacterization:
         assert line["level"] == "error"
         assert line["err_type"] == "ParserError"
         assert line["path"] == str(path.resolve())
+
+
+class TestLoadConfigOptionsCharacterization:
+    def test_unknown_keyword_raises_type_error(self):
+        with pytest.raises(TypeError, match="unexpected keyword argument 'requird'"):
+            load_config(SampleConfig, requird=True)
+
+    def test_options_are_keyword_only(self, tmp_path):
+        with pytest.raises(TypeError):
+            load_config(SampleConfig, tmp_path / "x.yaml", True)
+
+    def test_dotenv_path_feeds_env_overlay(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("DOTPFX_REVIEW_MIN_DAYS", "0")
+        monkeypatch.delenv("DOTPFX_REVIEW_MIN_DAYS")
+        env_file = tmp_path / "x.env"
+        env_file.write_text("DOTPFX_REVIEW_MIN_DAYS=11\n")
+        cfg = load_config(SampleConfig, env_prefix="DOTPFX_", dotenv_path=env_file)
+        assert cfg.review_min_days == 11
