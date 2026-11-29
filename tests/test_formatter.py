@@ -161,3 +161,29 @@ class TestNewRunId:
     def test_two_calls_do_not_collide(self, monkeypatch):
         monkeypatch.delenv("RUN_ID", raising=False)
         assert new_run_id() != new_run_id()
+
+
+class TestLogEventSignatureCharacterization:
+    def test_positional_msg_and_field_order(self):
+        stream = io.StringIO()
+        log_event("info", "a.b", "text", zed=1, service="svc", stream=stream, alpha=2)
+        line = json.loads(stream.getvalue())
+        assert list(line) == [
+            "schema_version",
+            "ts",
+            "level",
+            "service",
+            "event",
+            "msg",
+            "zed",
+            "alpha",
+        ]
+        assert line["msg"] == "text"
+
+    def test_missing_service_raises_type_error(self):
+        with pytest.raises(TypeError, match="required keyword-only argument: 'service'"):
+            log_event("info", "a.b")
+
+    def test_stream_none_means_stdout(self, capsys):
+        log_event("info", "a.b", service="svc", stream=None)
+        assert "stream" not in json.loads(capsys.readouterr().out)

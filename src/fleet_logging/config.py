@@ -32,9 +32,9 @@ import os
 import types
 import typing
 from collections.abc import Callable
-from dataclasses import MISSING, fields, is_dataclass
+from dataclasses import MISSING, dataclass, fields, is_dataclass
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any, TypedDict, TypeVar, Unpack
 
 import yaml
 from dotenv import load_dotenv
@@ -45,6 +45,25 @@ T = TypeVar("T")
 
 _TRUE_STRINGS = {"1", "true", "yes", "on"}
 _FALSE_STRINGS = {"0", "false", "no", "off"}
+
+
+class LoadOptions(TypedDict, total=False):
+    """The keyword-only options of `load_config`."""
+
+    required: bool
+    env_prefix: str
+    dotenv_path: str | os.PathLike[str] | None
+    service: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class _Options:
+    """`LoadOptions` with the defaults filled in. Rejects an unknown keyword."""
+
+    required: bool = False
+    env_prefix: str = ""
+    dotenv_path: str | os.PathLike[str] | None = None
+    service: str = "fleet-logging"
 
 
 class ConfigError(ValueError):
@@ -168,11 +187,7 @@ def _field_overrides(
 def load_config(
     dataclass_type: type[T],
     path: str | os.PathLike[str] | None = None,
-    *,
-    required: bool = False,
-    env_prefix: str = "",
-    dotenv_path: str | os.PathLike[str] | None = None,
-    service: str = "fleet-logging",
+    **options: Unpack[LoadOptions],
 ) -> T:
     """Load a flat dataclass config from a yaml file overlaid with
     environment variables (and a `.env` file, loaded first so its values
@@ -190,10 +205,11 @@ def load_config(
 
     `required=True`: a missing yaml file raises `FileNotFoundError`.
     """
+    opts = _Options(**options)
     if not is_dataclass(dataclass_type):
         raise TypeError(f"{dataclass_type!r} is not a dataclass")
 
-    load_dotenv(dotenv_path) if dotenv_path else load_dotenv()
+    load_dotenv(opts.dotenv_path) if opts.dotenv_path else load_dotenv()
 
-    yaml_values = _read_yaml(path, required, service)
-    return dataclass_type(**_field_overrides(dataclass_type, yaml_values, env_prefix, path))
+    yaml_values = _read_yaml(path, opts.required, opts.service)
+    return dataclass_type(**_field_overrides(dataclass_type, yaml_values, opts.env_prefix, path))
