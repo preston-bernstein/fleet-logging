@@ -4,6 +4,6 @@
   "private": true,
   "description": "Pinned Node tools for the core gate. Not part of the library.",
   "dependencies": {
-    "jscpd": "5.4.2"
+    "jscpd": "5.4.3"
   }
 }
