@@ -8,10 +8,10 @@ dependencies = ["PyYAML>=6", "python-dotenv>=1"]
 [project.optional-dependencies]
 # The shared CI installs these extras (pip install -e ".[...]"). Keep them next to the dependency group.
 test = ["pytest>=8"]
-dev = ["ruff==0.16.1"]
+dev = ["ruff==0.17.6"]
 
 [dependency-groups]
-dev = ["mypy==2.4.1", "pytest==9.2.0", "ruff==0.16.1", "types-PyYAML", "vulture>=2.16"]
+dev = ["mypy==2.4.1", "pytest==9.2.0", "ruff==0.17.6", "types-PyYAML", "vulture>=2.16"]
 
 [build-system]
 requires = ["hatchling"]
