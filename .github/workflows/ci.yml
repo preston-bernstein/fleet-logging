@@ -28,23 +28,40 @@ jobs:
 
   gates:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # the writing gate diffs against main
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+          fetch-depth: 0 # the writing and supply-chain gates read the history
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.13.8"
+          version: "0.13.7"
           enable-cache: false
-      - name: Install the pinned gate tools
-        run: bash scripts/install-gate-tools.sh
-      - name: Core gate
-        run: bash scripts/core-validate.sh
-      - name: Workflow gate
-        run: bash scripts/gha-validate.sh
-      - name: Python gate
-        run: bash scripts/py-validate.sh
-      - name: Writing gate
-        run: bash scripts/writing-validate.sh
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install the gate tools
+        run: bash scripts/gates.sh install core shell gha writing docker
+      - name: Install gitleaks and seed the trivy DB
+        # The supply-chain gate scans offline: it needs gitleaks on PATH and a trivy DB under 14 days old.
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP/bin" gitleaks
+          bundle="$(bash scripts/gates.sh path)"
+          PATH="$(dirname "$bundle")/tools-$(basename "$bundle")/bin:$PATH" \
+            trivy image --download-db-only --cache-dir "$RUNNER_TEMP/trivy"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "SC_TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy" >> "$GITHUB_ENV"
+      - name: Run the gates
+        run: bash scripts/gates.sh run core shell gha writing layout repo-governance logging agent-safety supply-chain py

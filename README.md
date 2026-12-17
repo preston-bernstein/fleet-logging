@@ -113,11 +113,10 @@ Change the pin by hand when you want a newer commit. There is no package registr
 1. Run `git clone git@github.com:preston-bernstein/fleet-logging.git`.
 2. Run `cd fleet-logging`.
 3. Run `uv sync`.
-4. Run `bash scripts/install-gate-tools.sh`, then run the `export PATH=...` line it prints.
-5. Run `git config core.hooksPath .githooks`.
-6. Run `bash scripts/py-validate.sh`.
+4. Run `git config core.hooksPath .githooks`.
+5. Run `bash scripts/gates.sh run py`.
 
-The hook and CI run four gates: `core-validate.sh`, `gha-validate.sh`, `py-validate.sh` and `writing-validate.sh`, all in `scripts/`.
+The hook and CI run every applicable gate through `scripts/gates.sh`. `AGENTS.md` lists them.
 
 It needs Python 3.11 or newer. Dependencies are PyYAML and python-dotenv.
 

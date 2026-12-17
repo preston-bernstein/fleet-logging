@@ -74,7 +74,7 @@ class TestJsonFormatter:
 
     def test_redacted_keys_are_scrubbed(self):
         fmt = JsonFormatter(service="svc")
-        line = json.loads(fmt.format(_record(api_key="sk-live-abc123")))
+        line = json.loads(fmt.format(_record(api_key="fake-fake-fake")))
         assert line["api_key"] == "[REDACTED]"
 
     def test_exc_info_sets_err_type(self):
