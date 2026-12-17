@@ -64,4 +64,4 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           echo "SC_TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy" >> "$GITHUB_ENV"
       - name: Run the gates
-        run: bash scripts/gates.sh run core shell gha writing layout repo-governance logging agent-safety supply-chain
+        run: bash scripts/gates.sh run core shell gha writing layout repo-governance logging agent-safety supply-chain py
