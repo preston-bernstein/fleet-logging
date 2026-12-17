@@ -1,0 +1,1 @@
+sc-licenses uv.lock # uv.lock has no license data. Reviewed 2026-12-16 with importlib.metadata in the locked env: runtime deps are PyYAML (MIT) and python-dotenv (BSD-3-Clause); dev tools are MIT, BSD, Apache-2.0, PSF-2.0 or MPL-2.0 (hypothesis, pathspec)

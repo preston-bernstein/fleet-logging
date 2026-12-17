@@ -197,4 +197,5 @@ def log_event(level: str, event: str, msg: str | None = None, **fields: object) 
         "msg": msg if msg is not None else event,
         **redact_fields(fields),
     }
-    print(json.dumps(line, default=str), file=target, flush=True)
+    target.write(json.dumps(line, default=str) + "\n")
+    target.flush()
