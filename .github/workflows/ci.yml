@@ -53,9 +53,14 @@ jobs:
       - name: Install gitleaks and seed the trivy DB
         # The supply-chain gate scans offline: it needs gitleaks on PATH and a trivy DB under 14 days old.
         run: |
+          case "$(uname -m)" in
+            x86_64) arch=x64; want="${GITLEAKS_SHA256}" ;;
+            aarch64 | arm64) arch=arm64; want="e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080" ;;
+            *) echo "unsupported CPU: $(uname -m)" >&2; exit 2 ;;
+          esac
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tgz" \
-            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${arch}.tar.gz"
+          echo "${want}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/bin"
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP/bin" gitleaks
           bundle="$(bash scripts/gates.sh path)"
