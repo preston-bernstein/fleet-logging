@@ -1,0 +1,3 @@
+# Gates that run in CI and in the hook besides the matching packs.
+agent-safety
+logging

@@ -1,0 +1,11 @@
+# Paths where a mistake costs the most. A change that touches `high` needs a human review.
+# Format and rules: git-workflow pack, git-workflow-detail.md. Every glob must match a tracked file.
+high:
+  - ".github/**"                  # CI workflows and the code owners
+  - ".githooks/**"
+  - ".gates-pin"
+  - "scripts/gates.sh"
+  - "src/fleet_logging/redact.py" # masks secrets before they reach a log line
+medium:
+  - "docs/**"
+  - "tests/**"
