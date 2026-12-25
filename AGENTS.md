@@ -5,7 +5,7 @@ fleet-logging is a Python library: one JSON log format and one config loader for
 
 ## Commands
 
-- The gates: `bash scripts/gates.sh run core shell gha writing layout repo-governance logging agent-safety supply-chain py`. CI runs the same list. The first run downloads the bundle pinned in `.gates-pin`.
+- The gates: `bash scripts/gates.sh run --matching`. CI runs the same list. The first run downloads the bundle pinned in `.gates-pin`.
 - Install the project: `uv sync` (dev group included). Run anything with `uv run <command>`. Never `pip install` into the environment.
 - Add a dependency: `uv add <pkg>` or `uv add --dev <pkg>`. Ask before you add a production dependency. Commit `uv.lock`.
 - Hook: `git config core.hooksPath .githooks`. It runs the gates. Never commit with `--no-verify`.

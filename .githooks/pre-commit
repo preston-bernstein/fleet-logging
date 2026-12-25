@@ -3,4 +3,4 @@
 # CI runs the same gates, because a hook can be skipped.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
-bash "$root/scripts/gates.sh" run core shell gha writing layout repo-governance logging agent-safety supply-chain py
+bash "$root/scripts/gates.sh" run --matching

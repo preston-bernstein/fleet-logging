@@ -1,0 +1,39 @@
+# Dependency contract for the core-logic gate (import-linter). `lint-imports` runs it from the repo root.
+# Layers, bottom to top: redact, formatter, then config.
+# The pure core is redact: plain functions that mask secrets in log fields (it only parses URLs, with urllib.parse).
+# Only standard-library packages (folders with __init__.py) are named besides fleet_logging: the bundle's lint-imports cannot import yaml.
+[importlinter]
+root_packages =
+    fleet_logging
+    urllib
+    http
+    sqlite3
+include_external_packages = True
+exclude_type_checking_imports = True
+
+[importlinter:contract:cl-core-no-io]
+name = cl-core-no-io: the pure core imports no network, database or edge module
+type = forbidden
+source_modules =
+    fleet_logging.redact
+forbidden_modules =
+    fleet_logging.config
+    fleet_logging.formatter
+    urllib.request
+    urllib.error
+    http
+    sqlite3
+
+[importlinter:contract:cl-deps-inward]
+name = cl-deps-inward: each layer imports only the layers below it, and modules in one layer do not import each other
+type = layers
+layers =
+    fleet_logging.config
+    fleet_logging.formatter
+    fleet_logging.redact
+
+[importlinter:contract:cl-no-cycles]
+name = cl-no-cycles: sibling modules do not import each other in a loop
+type = acyclic_siblings
+ancestors =
+    fleet_logging
